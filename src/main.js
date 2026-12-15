@@ -576,6 +576,10 @@ function renderPage() {
               <div class="verdict-stamp ${stampCls}">${stampTxt}</div>
               <p><small>Advisory AI comic ruling only. Per POIDH rules, human bounty creators &amp; voters always decide the real winner.</small></p>
               <button class="manga-btn secondary" id="print-btn">PRINT / SAVE COMIC ▣</button>
+              <div style="display:flex;gap:0.4rem;flex-wrap:wrap;justify-content:center;margin-top:0.5rem">
+                <button class="manga-btn cyan" id="share-x-btn">𝕏 SHARE TO X</button>
+                <button class="manga-btn" id="share-fc-btn" style="background:#8b5cf6;color:#fff">🟪 FARCASTER</button>
+              </div>
             ` : `<h3>VERDICT SEALED</h3><p>Click "SMASH THE GAVEL!" to reveal the ruling!</p>`}
           </div>
         </div>
@@ -623,6 +627,18 @@ function renderPage() {
     }, 180)
   })
   $('#print-btn')?.addEventListener('click', () => window.print())
+
+  $('#share-x-btn')?.addEventListener('click', () => {
+    const reply = audit?.chat?.reply ? `"${audit.chat.reply}"` : 'Order in the court!'
+    const text = `My POIDH Claim #${selectedClaim?.claimId} got ${audit?.score ?? 0}/100 in POIDH Manga Court! ChatEVM (Ethereum L1) says: ${reply} — Built for @poidhxyz Bounty #1601`
+    window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent('https://poidh-oracle.vercel.app')}`, '_blank', 'noopener')
+  })
+
+  $('#share-fc-btn')?.addEventListener('click', () => {
+    const reply = audit?.chat?.reply ? `"${audit.chat.reply}"` : 'Order in the court!'
+    const text = `POIDH Manga Court verdict for Claim #${selectedClaim?.claimId}: ${audit?.score ?? 0}/100! ChatEVM L1 says: ${reply}`
+    window.open(`https://warpcast.com/~/compose?text=${encodeURIComponent(text)}&embeds[]=${encodeURIComponent('https://poidh-oracle.vercel.app')}`, '_blank', 'noopener')
+  })
 
   if (comicPage === 3 && !s.loading) {
     requestAnimationFrame(() => {
