@@ -1,13 +1,103 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
-  <rect width="1200" height="630" fill="#090b10"/>
-  <rect x="28" y="28" width="1144" height="574" fill="none" stroke="#ffd166" stroke-width="6"/>
-  <rect x="44" y="44" width="1112" height="542" fill="none" stroke="#2a3248" stroke-width="2"/>
-  <text x="80" y="120" fill="#ffd166" font-family="monospace" font-size="28" font-weight="bold">POIDH BOUNTY #1601 — CHATEVM × POIDH</text>
-  <text x="80" y="235" fill="#ffffff" font-family="monospace" font-size="78" font-weight="bold">POIDH ORACLE</text>
-  <text x="80" y="310" fill="#7df9ff" font-family="monospace" font-size="38" font-weight="bold">THE PIXEL COURT — EVIDENCE JURY LAB</text>
-  <text x="80" y="395" fill="#b8c0d4" font-family="monospace" font-size="26">Live POIDH bounty/claim audit + deterministic Ethereum L1</text>
-  <text x="80" y="435" fill="#b8c0d4" font-family="monospace" font-size="26">ChatEVM (0x3165...c6d0) testimony &amp; replay verification.</text>
-  <rect x="80" y="490" width="360" height="54" fill="#ffd166"/>
-  <text x="105" y="526" fill="#090b10" font-family="monospace" font-size="26" font-weight="bold">OBJECTION! ONCHAIN PROOF</text>
-  <text x="80" y="572" fill="#6e7791" font-family="monospace" font-size="20">poidh.xyz/base/bounty/1601 · chatevm.abxfs.app</text>
+  <defs>
+    <pattern id="halftone" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="4" cy="4" r="2" fill="#cbd5e1"/>
+    </pattern>
+  </defs>
+
+  <!-- Manga Paper Background -->
+  <rect width="1200" height="630" fill="#f8fafc"/>
+  <rect width="1200" height="630" fill="url(#halftone)"/>
+
+  <!-- Top Header Strip -->
+  <rect x="36" y="32" width="1128" height="68" fill="#0a0a0a"/>
+  <rect x="52" y="44" width="175" height="44" fill="#e11d48" stroke="#ffffff" stroke-width="3"/>
+  <text x="140" y="73" text-anchor="middle" fill="#ffffff" font-family="Trebuchet MS, Arial Black, sans-serif" font-size="24" font-weight="900">ISSUE #1601</text>
+  <text x="255" y="74" fill="#facc15" font-family="Trebuchet MS, Arial Black, sans-serif" font-size="26" font-weight="900">POIDH BOUNTY #1601 — CHATEVM × POIDH</text>
+
+  <!-- Left Main Comic Panel -->
+  <rect x="36" y="118" width="690" height="476" fill="#ffffff" stroke="#0a0a0a" stroke-width="8"/>
+  <rect x="44" y="126" width="690" height="476" fill="none"/>
+
+  <!-- SFX Burst -->
+  <g transform="translate(68, 148) rotate(-3)">
+    <rect x="0" y="0" width="270" height="52" rx="10" fill="#e11d48" stroke="#0a0a0a" stroke-width="5"/>
+    <text x="135" y="36" text-anchor="middle" fill="#facc15" font-family="Trebuchet MS, Arial Black, sans-serif" font-size="28" font-weight="900">DODON!! OBJECTION!</text>
+  </g>
+
+  <!-- Title -->
+  <text x="68" y="275" fill="#0a0a0a" font-family="Trebuchet MS, Arial Black, sans-serif" font-size="68" font-weight="900">POIDH</text>
+  <text x="68" y="348" fill="#0a0a0a" font-family="Trebuchet MS, Arial Black, sans-serif" font-size="68" font-weight="900">MANGA COURT</text>
+
+  <!-- Subtitle -->
+  <text x="68" y="408" fill="#334155" font-family="Trebuchet MS, sans-serif" font-size="25" font-weight="800">Interactive Japanese-style comic courtroom where</text>
+  <text x="68" y="442" fill="#334155" font-family="Trebuchet MS, sans-serif" font-size="25" font-weight="800">Ethereum L1 ChatEVM puts any poidh claim on trial!</text>
+
+  <!-- Feature Pills -->
+  <rect x="68" y="476" width="190" height="44" rx="22" fill="#facc15" stroke="#0a0a0a" stroke-width="4"/>
+  <text x="163" y="505" text-anchor="middle" fill="#0a0a0a" font-family="Trebuchet MS, sans-serif" font-size="19" font-weight="900">📺 COURTROOM TV</text>
+
+  <rect x="274" y="476" width="215" height="44" rx="22" fill="#06b6d4" stroke="#0a0a0a" stroke-width="4"/>
+  <text x="381" y="505" text-anchor="middle" fill="#ffffff" font-family="Trebuchet MS, sans-serif" font-size="19" font-weight="900">⚡ ETH L1 CHATEVM</text>
+
+  <rect x="505" y="476" width="195" height="44" rx="22" fill="#4ade80" stroke="#0a0a0a" stroke-width="4"/>
+  <text x="602" y="505" text-anchor="middle" fill="#0a0a0a" font-family="Trebuchet MS, sans-serif" font-size="19" font-weight="900">🔨 GAVEL SMASH</text>
+
+  <text x="68" y="566" fill="#0a0a0a" font-family="monospace" font-size="21" font-weight="bold">poidh-oracle.vercel.app  •  @RyleyOh × poidh.xyz</text>
+
+  <!-- Right Comic Panel (Speed Lines + Judge) -->
+  <rect x="746" y="118" width="418" height="476" fill="#ffffff" stroke="#0a0a0a" stroke-width="8"/>
+
+  <!-- Manga Speed Lines -->
+  <g stroke="#e2e8f0" stroke-width="4">
+    <line x1="955" y1="380" x2="754" y2="126"/>
+    <line x1="955" y1="380" x2="860" y2="126"/>
+    <line x1="955" y1="380" x2="960" y2="126"/>
+    <line x1="955" y1="380" x2="1060" y2="126"/>
+    <line x1="955" y1="380" x2="1156" y2="126"/>
+    <line x1="955" y1="380" x2="1156" y2="260"/>
+    <line x1="955" y1="380" x2="1156" y2="420"/>
+    <line x1="955" y1="380" x2="1156" y2="586"/>
+    <line x1="955" y1="380" x2="754" y2="586"/>
+    <line x1="955" y1="380" x2="754" y2="380"/>
+  </g>
+
+  <!-- Speech Bubble -->
+  <rect x="772" y="142" width="366" height="92" rx="22" fill="#ffffff" stroke="#0a0a0a" stroke-width="5"/>
+  <polygon points="840,234 865,234 830,262" fill="#ffffff" stroke="#0a0a0a" stroke-width="4"/>
+  <text x="955" y="182" text-anchor="middle" fill="#0a0a0a" font-family="Trebuchet MS, sans-serif" font-size="22" font-weight="900">"ALL RISE! SHOW ME</text>
+  <text x="955" y="212" text-anchor="middle" fill="#e11d48" font-family="Trebuchet MS, sans-serif" font-size="22" font-weight="900">YOUR ONCHAIN PROOF!"</text>
+
+  <!-- Bold-Ink Judge Illustration (Scaled) -->
+  <g transform="translate(808, 265) scale(2.15)">
+    <!-- Crown -->
+    <polygon points="44,32 50,12 62,24 70,8 78,24 90,12 96,32" fill="#9333ea" stroke="#0a0a0a" stroke-width="3.5" stroke-linejoin="round"/>
+    <rect x="42" y="30" width="56" height="8" rx="3" fill="#facc15" stroke="#0a0a0a" stroke-width="3"/>
+    <circle cx="70" cy="21" r="3" fill="#facc15"/>
+    <!-- Ears -->
+    <circle cx="30" cy="62" r="11" fill="#fca5a5" stroke="#0a0a0a" stroke-width="3.5"/>
+    <circle cx="110" cy="62" r="11" fill="#fca5a5" stroke="#0a0a0a" stroke-width="3.5"/>
+    <!-- Head -->
+    <rect x="34" y="36" width="72" height="66" rx="28" fill="#a16207" stroke="#0a0a0a" stroke-width="4"/>
+    <ellipse cx="70" cy="78" rx="28" ry="20" fill="#fed7aa" stroke="#0a0a0a" stroke-width="3"/>
+    <!-- Teal-Striped Sunglasses -->
+    <rect x="40" y="48" width="27" height="19" rx="5" fill="#0f172a" stroke="#0a0a0a" stroke-width="3.5"/>
+    <rect x="73" y="48" width="27" height="19" rx="5" fill="#0f172a" stroke="#0a0a0a" stroke-width="3.5"/>
+    <line x1="67" y1="55" x2="73" y2="55" stroke="#0a0a0a" stroke-width="4"/>
+    <polygon points="45,51 53,51 47,64 42,64" fill="#2dd4bf"/>
+    <polygon points="56,51 62,51 56,64 51,64" fill="#2dd4bf"/>
+    <polygon points="78,51 86,51 80,64 75,64" fill="#2dd4bf"/>
+    <polygon points="89,51 95,51 89,64 84,64" fill="#2dd4bf"/>
+    <!-- Goofy Happy Grin -->
+    <path d="M48 80 Q70 105 92 80 Z" fill="#450a0a" stroke="#0a0a0a" stroke-width="3.5"/>
+    <path d="M52 81 L56 87 L62 81 L68 87 L74 81 L80 87 L86 81 Z" fill="#fff" stroke="#0a0a0a" stroke-width="1.5"/>
+    <ellipse cx="70" cy="94" rx="10" ry="5" fill="#fb7185"/>
+    <!-- White Robe + Red Sash -->
+    <path d="M22 142 L32 102 L108 102 L118 142 Z" fill="#ffffff" stroke="#0a0a0a" stroke-width="4"/>
+    <path d="M36 102 L104 136 L112 126 L48 102 Z" fill="#e11d48" stroke="#0a0a0a" stroke-width="3"/>
+    <path d="M32 102 L108 102" stroke="#facc15" stroke-width="4"/>
+    <!-- Gavel -->
+    <rect x="104" y="88" width="26" height="14" rx="3" fill="#b45309" stroke="#0a0a0a" stroke-width="3.5"/>
+    <rect x="114" y="102" width="7" height="28" fill="#78350f" stroke="#0a0a0a" stroke-width="3"/>
+  </g>
 </svg>
