@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#090b10"/>
+  <rect x="28" y="28" width="1144" height="574" fill="none" stroke="#ffd166" stroke-width="6"/>
+  <rect x="44" y="44" width="1112" height="542" fill="none" stroke="#2a3248" stroke-width="2"/>
+  <text x="80" y="120" fill="#ffd166" font-family="monospace" font-size="28" font-weight="bold">POIDH BOUNTY #1601 — CHATEVM × POIDH</text>
+  <text x="80" y="235" fill="#ffffff" font-family="monospace" font-size="78" font-weight="bold">POIDH ORACLE</text>
+  <text x="80" y="310" fill="#7df9ff" font-family="monospace" font-size="38" font-weight="bold">THE PIXEL COURT — EVIDENCE JURY LAB</text>
+  <text x="80" y="395" fill="#b8c0d4" font-family="monospace" font-size="26">Live POIDH bounty/claim audit + deterministic Ethereum L1</text>
+  <text x="80" y="435" fill="#b8c0d4" font-family="monospace" font-size="26">ChatEVM (0x3165...c6d0) testimony &amp; replay verification.</text>
+  <rect x="80" y="490" width="360" height="54" fill="#ffd166"/>
+  <text x="105" y="526" fill="#090b10" font-family="monospace" font-size="26" font-weight="bold">OBJECTION! ONCHAIN PROOF</text>
+  <text x="80" y="572" fill="#6e7791" font-family="monospace" font-size="20">poidh.xyz/base/bounty/1601 · chatevm.abxfs.app</text>
+</svg>

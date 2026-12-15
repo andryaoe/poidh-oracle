@@ -1,0 +1,238 @@
+/* === MANGA AUTO-REACTION ANIMATIONS === */
+.manga-page {
+  animation: panelPop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes panelPop {
+  0% { opacity: 0; transform: scale(0.95) translateY(8px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.manga-bubble {
+  animation: bubblePop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes bubblePop {
+  0% { opacity: 0; transform: scale(0.85); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+/* Judge Mood Animations */
+.judge-wrap {
+  animation: judgeFloat 2.4s ease-in-out infinite;
+}
+
+.judge-wrap.mood-shocked,
+.judge-wrap.mood-angry {
+  animation: judgeShock 0.45s ease-in-out 2, judgeFloat 2.4s ease-in-out 0.9s infinite;
+}
+
+.judge-wrap.mood-happy {
+  animation: judgeCheer 0.6s ease-in-out infinite;
+}
+
+@keyframes judgeFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+@keyframes judgeShock {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  25% { transform: rotate(-6deg) scale(1.06); }
+  75% { transform: rotate(6deg) scale(1.06); }
+}
+
+@keyframes judgeCheer {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-7px) rotate(2deg); }
+}
+
+.mood-badge {
+  animation: badgePop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes badgePop {
+  0% { transform: scale(0) rotate(-45deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+/* Defendant Nervous Bounce */
+.defendant-card {
+  animation: defendantWobble 2.8s ease-in-out infinite;
+}
+
+@keyframes defendantWobble {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+/* CRT Scanline on Retro TV */
+.tv-screen {
+  position: relative;
+}
+
+.tv-screen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.04) 0px,
+    rgba(255, 255, 255, 0.04) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+
+/* SFX & Verdict Stamp Slam */
+.sfx-burst {
+  animation: sfxPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes sfxPop {
+  0% { transform: scale(0.3) rotate(-14deg); opacity: 0; }
+  100% { transform: scale(1) rotate(-2deg); opacity: 1; }
+}
+
+.verdict-stamp {
+  animation: stampSlam 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes stampSlam {
+  0% { transform: scale(2.4) rotate(-12deg); opacity: 0; }
+  100% { transform: scale(1) rotate(-2deg); opacity: 1; }
+}
+
+/* === GUIDED ACTION PULSE + BOUNCING ARROW === */
+.guide-cta {
+  position: relative;
+  animation: ctaPulse 1.3s ease-in-out infinite;
+}
+
+@keyframes ctaPulse {
+  0%, 100% { box-shadow: 0 3px 0 #0a0a0a, 0 0 0 0 rgba(250, 204, 21, 0.85); }
+  50% { box-shadow: 0 3px 0 #0a0a0a, 0 0 0 8px rgba(250, 204, 21, 0); }
+}
+
+.guide-arrow {
+  display: inline-block;
+  margin-right: 4px;
+  animation: arrowBounce 0.7s ease-in-out infinite;
+}
+
+@keyframes arrowBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+.guide-hint {
+  display: inline-block;
+  background: #0a0a0a;
+  color: #facc15;
+  font-size: 0.66rem;
+  font-weight: 900;
+  padding: 0.15rem 0.45rem;
+  border-radius: 999px;
+  margin-bottom: 0.3rem;
+  animation: arrowBounce 0.8s ease-in-out infinite;
+}
+
+/* Comic Particle Burst */
+.comic-particle {
+  position: fixed;
+  pointer-events: none;
+  font-size: 1.25rem;
+  font-weight: 900;
+  z-index: 9999;
+  animation: particleFly 0.75s ease-out forwards;
+}
+
+@keyframes particleFly {
+  0% { opacity: 1; transform: translate(0, 0) scale(0.6) rotate(0deg); }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.3) rotate(180deg); }
+}
+
+/* === PAGE 3: EVIDENCE METER & INTERACTIVE CARDS === */
+.duel-meter {
+  border: 3px solid #0a0a0a;
+  border-radius: 12px;
+  background: #fee2e2;
+  padding: 0.45rem 0.6rem;
+  margin-bottom: 0.65rem;
+}
+
+.duel-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  font-weight: 900;
+  margin-bottom: 0.3rem;
+}
+
+.duel-track {
+  height: 14px;
+  background: #ef4444;
+  border: 2px solid #0a0a0a;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.duel-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #22c55e, #facc15);
+  border-right: 2px solid #0a0a0a;
+  transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.judge-mini-strip {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  background: #fef9c3;
+  border: 2.5px solid #0a0a0a;
+  border-radius: 12px;
+  padding: 0.45rem 0.65rem;
+  margin-bottom: 0.6rem;
+  font-size: 0.76rem;
+  font-weight: 800;
+  animation: bubblePop 0.3s ease;
+}
+
+.check-row.interactive {
+  cursor: pointer;
+  opacity: 0;
+  animation: rowSlideIn 0.32s ease forwards;
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+.check-row.interactive:hover,
+.check-row.interactive.selected {
+  transform: translate(-2px, -2px);
+  box-shadow: 3px 3px 0 #0a0a0a;
+}
+
+@keyframes rowSlideIn {
+  0% { opacity: 0; transform: translateX(-10px); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+
+.stamp-pill {
+  display: inline-block;
+  padding: 0.15rem 0.45rem;
+  border: 2px solid #0a0a0a;
+  border-radius: 999px;
+  font-size: 0.66rem;
+  font-weight: 900;
+  margin-right: 0.35rem;
+}
+.stamp-pill.ok { background: #4ade80; }
+.stamp-pill.no { background: #fb923c; }
+
+.l1-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+}

@@ -1,0 +1,51 @@
+{
+  "model": "ChatEVM",
+  "network": "Ethereum Mainnet",
+  "contract": "0x3165Ad535cFde975687fcB1999a7b6F8E9b1C6D0",
+  "seed": "0x7c74704cff0bad8f59feb732fd5a17d9586d78c82917a2cc20d2f20833468e3d",
+  "experiment": "prompt-sensitivity",
+  "total": 5,
+  "successful": 5,
+  "results": [
+    {
+      "prompt": "hello",
+      "reply": "greetings. ask me something, or just sit with me.",
+      "read": "hello",
+      "seed": "0x7c74704cff0bad8f59feb732fd5a17d9586d78c82917a2cc20d2f20833468e3d",
+      "verified": true,
+      "status": "success"
+    },
+    {
+      "prompt": "judge",
+      "reply": "life is funny that way.",
+      "read": "judge",
+      "seed": "0x7c74704cff0bad8f59feb732fd5a17d9586d78c82917a2cc20d2f20833468e3d",
+      "verified": true,
+      "status": "success"
+    },
+    {
+      "prompt": "good",
+      "reply": "i accept. i will try to deserve it.",
+      "read": "good",
+      "seed": "0x7c74704cff0bad8f59feb732fd5a17d9586d78c82917a2cc20d2f20833468e3d",
+      "verified": true,
+      "status": "success"
+    },
+    {
+      "prompt": "bad",
+      "reply": "a bad day is not a bad life.",
+      "read": "bad",
+      "seed": "0x7c74704cff0bad8f59feb732fd5a17d9586d78c82917a2cc20d2f20833468e3d",
+      "verified": true,
+      "status": "success"
+    },
+    {
+      "prompt": "creative",
+      "reply": "call it sage. it has a good ring.",
+      "read": "creative",
+      "seed": "0x7c74704cff0bad8f59feb732fd5a17d9586d78c82917a2cc20d2f20833468e3d",
+      "verified": true,
+      "status": "success"
+    }
+  ]
+}
