@@ -116,52 +116,81 @@ async function resolveClaimImage(claim) {
 
 const profileCache = new Map()
 
+function claimAddr(claim) {
+  return claim?.issuerAddress || claim?.issuer || ''
+}
+
 function claimAvatar(claim) {
-  const cached = claim?.issuer ? profileCache.get(claim.issuer.toLowerCase()) : null
+  const addr = claimAddr(claim)
+  const cached = addr ? profileCache.get(addr.toLowerCase()) : null
   if (cached?.avatar) return cached.avatar
   if (claim?.pfp) return claim.pfp
   if (claim?.avatar) return claim.avatar
-  if (claim?.issuer) return `https://effigy.im/a/${claim.issuer}.svg`
+  if (addr) return `https://effigy.im/a/${addr}.svg`
   return './favicon.svg'
 }
 
 function claimHandle(claim) {
-  const cached = claim?.issuer ? profileCache.get(claim.issuer.toLowerCase()) : null
+  if (claim?.farcasterHandle) return `@${claim.farcasterHandle}`
+  if (claim?.issuerName) return claim.issuerName
+  if (claim?.twitterHandle) return `@${claim.twitterHandle}`
+  const addr = claimAddr(claim)
+  const cached = addr ? profileCache.get(addr.toLowerCase()) : null
   if (cached?.name) return cached.name
-  return shortAddr(claim?.issuer)
+  return shortAddr(addr)
 }
 
 async function resolveIssuerProfiles(claims = []) {
-  const addrs = [...new Set(claims.map(c => c?.issuer).filter(Boolean))]
-  await Promise.all(addrs.map(async addr => {
+  await Promise.all(claims.map(async claim => {
+    const addr = claimAddr(claim)
+    if (!addr) return
     const key = addr.toLowerCase()
     if (profileCache.has(key)) return
-    try {
-      const res = await fetch(`https://api.web3.bio/profile/${addr}`, { signal: AbortSignal.timeout(5000) })
-      if (res.ok) {
-        const list = await res.json()
-        if (Array.isArray(list) && list.length) {
-          const fc = list.find(x => x.platform === 'farcaster') || list.find(x => x.avatar) || list[0]
-          if (fc?.avatar || fc?.displayName || fc?.identity) {
-            profileCache.set(key, {
-              avatar: fc.avatar ? normalizeMediaUrl(fc.avatar) : '',
-              name: fc.identity || fc.displayName || shortAddr(addr)
-            })
-            return
-          }
+
+    const tryUrls = []
+    if (claim?.farcasterHandle) {
+      tryUrls.push(`https://api.web3.bio/profile/farcaster/${encodeURIComponent(claim.farcasterHandle)}`)
+    }
+    tryUrls.push(`https://api.web3.bio/profile/${addr}`)
+
+    for (const url of tryUrls) {
+      try {
+        const res = await fetch(url, { signal: AbortSignal.timeout(5000) })
+        if (!res.ok) continue
+        const data = await res.json()
+        const list = Array.isArray(data) ? data : [data]
+        const hit = list.find(x => x?.platform === 'farcaster' && x?.avatar) || list.find(x => x?.avatar) || list[0]
+        if (hit?.avatar) {
+          profileCache.set(key, {
+            avatar: normalizeMediaUrl(hit.avatar),
+            name: hit.identity || hit.displayName || shortAddr(addr)
+          })
+          return
         }
-      }
-    } catch {}
+      } catch {}
+    }
+
     try {
       const res2 = await fetch(`https://ensdata.net/${addr}?farcaster=true`, { signal: AbortSignal.timeout(5000) })
       if (res2.ok) {
         const d = await res2.json()
         const fcAvatar = d?.farcaster?.pfp_url || d?.avatar_small || d?.avatar || ''
         const name = d?.farcaster?.username ? `@${d.farcaster.username}` : (d?.ens || shortAddr(addr))
-        if (fcAvatar || name) profileCache.set(key, { avatar: normalizeMediaUrl(fcAvatar), name })
+        if (fcAvatar) {
+          profileCache.set(key, { avatar: normalizeMediaUrl(fcAvatar), name })
+          return
+        }
       }
     } catch {}
+
+    if (claim?.twitterHandle) {
+      profileCache.set(key, {
+        avatar: `https://unavatar.io/x/${encodeURIComponent(claim.twitterHandle)}`,
+        name: `@${claim.twitterHandle}`
+      })
+    }
   }))
+
   if (comicPage === 0) showCover()
   else if (comicPage === 1) renderPage()
 }
