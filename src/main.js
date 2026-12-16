@@ -1,6 +1,6 @@
 import './style.css'
 import './effects.css'
-import { burstStars } from './effects.js'
+import { burstStars, playSfx, sfxMuted, toggleMute } from './effects.js'
 import { createPublicClient, fallback, http, toHex } from 'viem'
 import { mainnet } from 'viem/chains'
 import { parseBounty } from './core/bounty-parser.js'
@@ -175,7 +175,10 @@ function shell(content) {
           <span class="brand-stamp">VOL. #1601</span>
           <span>POIDH MANGA COURT<small>CHATEVM × POIDH</small></span>
         </a>
-        <div class="issue-pill">${esc(activeChain.toUpperCase())} BOUNTY #${esc(activeBountyId)}</div>
+        <div style="display:flex;gap:0.35rem;align-items:center">
+          <button class="issue-pill" id="sfx-toggle" style="cursor:pointer;border:2px solid #0a0a0a">${sfxMuted ? '🔇 MUTE' : '🔊 SFX'}</button>
+          <div class="issue-pill">${esc(activeChain.toUpperCase())} #${esc(activeBountyId)}</div>
+        </div>
       </header>
       <main>${content}</main>
       <footer class="manga-footer">
@@ -187,6 +190,11 @@ function shell(content) {
     </div>
   `
   $('#home-link')?.addEventListener('click', e => { e.preventDefault(); showCover() })
+  $('#sfx-toggle')?.addEventListener('click', e => {
+    const muted = toggleMute()
+    e.currentTarget.textContent = muted ? '🔇 MUTE' : '🔊 SFX'
+    if (!muted) playSfx('tv')
+  })
 }
 
 function showCover() {
@@ -212,7 +220,7 @@ function showCover() {
           </p>
         </div>
         <div class="speed-panel">
-          <div class="manga-bubble">ALL RISE! PICK A DEFENDANT BELOW TO START THE MANGA!</div>
+          <div class="manga-bubble"><small style="color:#e11d48;display:block">⚡ CHATEVM L1 JUDGE (0x3165...c6d0)</small>ALL RISE! PICK A DEFENDANT FOR ONCHAIN TRIAL!</div>
           ${judgePortrait('idle')}
         </div>
       </div>
@@ -383,7 +391,7 @@ async function startTrial(claim) {
 
   const [webRes, gitRes, imgRes] = await Promise.all([checkUrl(website), checkGitHub(github), checkUrl(image)])
   let chat = null, chatError = null
-  try { chat = await callChatEVM(claim) } catch (e) { chatError = e.shortMessage || e.message }
+  try { chat = await callChatEVM(claim); playSfx('l1') } catch (e) { chatError = e.shortMessage || e.message }
 
   const isDev = activeBountyId === 1601 || /github|website|contract|ai|evm/i.test(bounty?.description || '')
   const checks = isDev ? [
@@ -481,7 +489,7 @@ function renderPage() {
               ${s.loading
                 ? 'Squinting through my sunglasses... calling Ethereum Mainnet...'
                 : s.chat
-                  ? `ChatEVM says: <b>"${esc(s.chat.reply)}"</b>`
+                  ? `<small style="color:#0284c7;display:block">⚡ CHATEVM ETHEREUM L1 REPLY:</small><b>"${esc(s.chat.reply)}"</b>`
                   : `TV tuned! (${esc(s.chatError || 'Ready')})`}
             </div>
             ${judgePortrait(s.loading ? 'thinking' : 'shocked')}
@@ -552,7 +560,7 @@ function renderPage() {
     const stampCls = pass ? 'pass' : mid ? 'mid' : 'fail'
     const stampTxt = pass ? 'SUSTAINED! SOLID PROOF!' : mid ? 'HOLD IT! NEEDS WORK!' : 'OVERRULED! WEAK PROOF!'
     const sillyLine = s.chat
-      ? `My 200KB Ethereum brain says "${s.chat.reply}" — ${pass ? 'Bailiff, pass me the basketball and frame this!' : 'Bring stronger proof next time!'}`
+      ? `[ChatEVM L1 Block #${s.chat.blockNumber}]: "${s.chat.reply}" — ${pass ? 'Bailiff, frame this onchain proof!' : 'Bring stronger proof next time!'}`
       : 'Court adjourned! Check the evidence score!'
 
     body = `
@@ -603,8 +611,8 @@ function renderPage() {
   }))
   document.querySelectorAll('#done-btn').forEach(b => b.addEventListener('click', showCover))
 
-  $('#slam-btn')?.addEventListener('click', e => { burstStars(e.currentTarget, ['💥', '📄', '⚡']); briefcaseOpened = true; setTimeout(renderPage, 180) })
-  document.querySelectorAll('[data-ch]').forEach(b => b.addEventListener('click', () => { tvChannel = b.dataset.ch; renderPage() }))
+  $('#slam-btn')?.addEventListener('click', e => { playSfx('slam'); burstStars(e.currentTarget, ['💥', '📄', '⚡']); briefcaseOpened = true; setTimeout(renderPage, 180) })
+  document.querySelectorAll('[data-ch]').forEach(b => b.addEventListener('click', () => { playSfx('tv'); tvChannel = b.dataset.ch; renderPage() }))
 
   $('#ask-btn')?.addEventListener('click', async () => {
     const q = $('#ask-input')?.value?.trim()
@@ -614,11 +622,13 @@ function renderPage() {
     try {
       audit.chat = await callChatEVM(selectedClaim, q)
       audit.chatError = null
+      playSfx('l1')
     } catch (e) { audit.chatError = e.shortMessage || e.message }
     renderPage()
   })
 
   $('#gavel-btn')?.addEventListener('click', e => {
+    playSfx('gavel')
     burstStars(e.currentTarget, ['🔨', '💥', '★', '✨'])
     gavelSmashed = true
     setTimeout(() => {
