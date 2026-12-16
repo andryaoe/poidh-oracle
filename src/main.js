@@ -82,12 +82,36 @@ function websiteLink(text = '') {
   ) || ''
 }
 
+function normalizeMediaUrl(url = '') {
+  if (!url) return ''
+  if (url.startsWith('ipfs://')) return `https://ipfs.io/ipfs/${url.slice(7).replace(/^ipfs\//, '')}`
+  if (url.startsWith('ar://')) return `https://arweave.net/${url.slice(5)}`
+  return url
+}
+
 function imageLink(claim) {
+  const direct = claim?.image || claim?.thumbnail || claim?.imageUrl
+  if (direct) return normalizeMediaUrl(direct)
   const urls = linksIn(claim?.description || '')
   const img = urls.find(x => /\.(png|jpg|jpeg|webp|gif|svg)(\?|$)/i.test(x))
-  if (img) return img
-  if (claim?.uri && /^https?:\/\//i.test(claim.uri)) return claim.uri
+  if (img) return normalizeMediaUrl(img)
+  if (claim?.uri) return normalizeMediaUrl(claim.uri)
   return ''
+}
+
+async function resolveClaimImage(claim) {
+  const raw = imageLink(claim)
+  if (!raw || !/^https?:\/\//i.test(raw)) return ''
+  if (/\.(png|jpg|jpeg|webp|gif|svg)(\?|$)/i.test(raw)) return raw
+  try {
+    const res = await fetch(raw, { signal: AbortSignal.timeout(5000) })
+    const ct = res.headers.get('content-type') || ''
+    if (ct.includes('application/json') || ct.includes('text/plain')) {
+      const json = await res.json()
+      if (json?.image) return normalizeMediaUrl(json.image)
+    }
+  } catch {}
+  return raw
 }
 
 function claimAvatar(claim) {
@@ -383,32 +407,60 @@ async function startTrial(claim) {
   const desc = claim.description || ''
   const repo = githubRepo(desc)
   const website = websiteLink(desc)
-  const image = imageLink(claim)
+  const initialImage = imageLink(claim)
   const github = repo ? `https://github.com/${repo}` : ''
 
-  audit = { loading: true, website, github, image, checks: [], score: 0, chat: null, chatError: null }
+  audit = { loading: true, website, github, image: initialImage, checks: [], score: 0, chat: null, chatError: null }
   renderPage()
 
-  const [webRes, gitRes, imgRes] = await Promise.all([checkUrl(website), checkGitHub(github), checkUrl(image)])
+  const resolvedImage = await resolveClaimImage(claim)
+  const [webRes, gitRes, imgRes] = await Promise.all([
+    checkUrl(website),
+    checkGitHub(github),
+    checkUrl(resolvedImage)
+  ])
   let chat = null, chatError = null
   try { chat = await callChatEVM(claim); playSfx('l1') } catch (e) { chatError = e.shortMessage || e.message }
 
-  const isDev = activeBountyId === 1601 || /github|website|contract|ai|evm/i.test(bounty?.description || '')
-  const checks = isDev ? [
-    { name: 'Live Website Reachable', points: 25, earned: webRes.status === 'verified' ? 25 : 0, detail: website ? `${new URL(website).hostname} — ${webRes.detail}` : webRes.detail },
-    { name: 'Public GitHub Repository', points: 20, earned: gitRes.status === 'verified' ? 20 : 0, detail: repo ? `${repo} — ${gitRes.detail}` : gitRes.detail },
-    { name: 'Visual / OG Proof', points: 15, earned: imgRes.status === 'verified' ? 15 : 0, detail: imgRes.detail },
-    { name: 'ChatEVM Integration', points: 15, earned: /chatevm|0x3165|eth_call|replay/i.test(desc) ? 15 : 5, detail: /chatevm|0x3165|eth_call|replay/i.test(desc) ? 'Referenced in submission.' : 'Not explicitly mentioned.' },
-    { name: 'POIDH Integration', points: 15, earned: /poidh|\/data|0x5555|bounty/i.test(desc) ? 15 : 5, detail: /poidh|\/data|0x5555|bounty/i.test(desc) ? 'Referenced in submission.' : 'Not explicitly mentioned.' },
-    { name: 'Credits & Links', points: 10, earned: /ryley|chatevm\.abxfs\.app|poidh\.xyz/i.test(desc) ? 10 : 5, detail: /ryley|chatevm\.abxfs\.app|poidh\.xyz/i.test(desc) ? 'Project credits detected.' : 'Add explicit credits to @RyleyOh & poidh.' }
-  ] : [
-    { name: 'Visual / Photo / Link Proof', points: 50, earned: (imgRes.status === 'verified' || webRes.status === 'verified') ? 50 : 15, detail: imgRes.status === 'verified' ? imgRes.detail : webRes.detail },
-    { name: 'Clear Claim Description', points: 30, earned: desc.length > 20 ? 30 : 10, detail: desc.length > 20 ? 'Detailed description.' : 'Very short description.' },
-    { name: 'ChatEVM L1 Testimony', points: 20, earned: chat ? 20 : 0, detail: chat ? `Block #${chat.blockNumber}` : 'ChatEVM unavailable.' }
-  ]
+  const bountyText = `${bounty?.title || ''} ${bounty?.name || ''} ${bounty?.description || ''}`
+  const isChatEvmBounty = activeBountyId === 1601 || /\bchatevm\b/i.test(bountyText)
+  const isSoftwareBounty = !isChatEvmBounty && /\b(github|repository|website|smart contract|dapp|deploy)\b/i.test(bountyText)
 
+  let checks
+  if (isChatEvmBounty) {
+    checks = [
+      { name: 'Live Website Reachable', points: 25, earned: webRes.status === 'verified' ? 25 : 0, detail: website ? `${new URL(website).hostname} — ${webRes.detail}` : webRes.detail },
+      { name: 'Public GitHub Repository', points: 20, earned: gitRes.status === 'verified' ? 20 : 0, detail: repo ? `${repo} — ${gitRes.detail}` : gitRes.detail },
+      { name: 'Visual / OG Proof', points: 15, earned: imgRes.status === 'verified' ? 15 : 0, detail: imgRes.detail },
+      { name: 'ChatEVM Integration', points: 15, earned: /chatevm|0x3165|eth_call|replay/i.test(desc) ? 15 : 5, detail: /chatevm|0x3165|eth_call|replay/i.test(desc) ? 'Referenced in submission.' : 'Not explicitly mentioned.' },
+      { name: 'POIDH Integration', points: 15, earned: /poidh|\/data|0x5555|bounty/i.test(desc) ? 15 : 5, detail: /poidh|\/data|0x5555|bounty/i.test(desc) ? 'Referenced in submission.' : 'Not explicitly mentioned.' },
+      { name: 'Credits & Links', points: 10, earned: /ryley|chatevm\.abxfs\.app|poidh\.xyz/i.test(desc) ? 10 : 5, detail: /ryley|chatevm\.abxfs\.app|poidh\.xyz/i.test(desc) ? 'Project credits detected.' : 'Add explicit credits to @RyleyOh & poidh.' }
+    ]
+  } else if (isSoftwareBounty) {
+    checks = [
+      { name: 'Live Website / App', points: 30, earned: webRes.status === 'verified' ? 30 : 0, detail: website ? `${new URL(website).hostname} — ${webRes.detail}` : webRes.detail },
+      { name: 'Open Source GitHub', points: 25, earned: gitRes.status === 'verified' ? 25 : 0, detail: repo ? `${repo} — ${gitRes.detail}` : gitRes.detail },
+      { name: 'Visual / Demo Proof', points: 20, earned: imgRes.status === 'verified' ? 20 : 0, detail: imgRes.detail },
+      { name: 'ChatEVM L1 Testimony', points: 25, earned: chat ? 25 : 0, detail: chat ? `Block #${chat.blockNumber} — "${chat.reply}"` : 'ChatEVM unavailable.' }
+    ]
+  } else {
+    const bountyWords = [...new Set(
+      bountyText.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/)
+        .filter(w => w.length >= 4 && !STOP_WORDS.has(w))
+    )].slice(0, 8)
+    const claimText = `${claim.title || ''} ${desc}`.toLowerCase()
+    const matched = bountyWords.filter(w => claimText.includes(w))
+    const topicScore = bountyWords.length ? Math.min(30, Math.round((matched.length / Math.min(4, bountyWords.length)) * 30)) : 20
+
+    checks = [
+      { name: 'Visual / Photo Proof', points: 40, earned: imgRes.status === 'verified' ? 40 : (webRes.status === 'verified' ? 25 : 0), detail: resolvedImage ? imgRes.detail : webRes.detail },
+      { name: `Bounty Topic Match (#${activeBountyId})`, points: 30, earned: Math.max(10, topicScore), detail: matched.length ? `Matched keywords: ${matched.slice(0, 4).join(', ')}` : 'Visual/title relevance requires human eyes.' },
+      { name: 'Submission Clarity', points: 15, earned: desc.length > 20 ? 15 : 5, detail: desc.length > 20 ? `${desc.length} chars description.` : 'Very short description.' },
+      { name: 'ChatEVM L1 Testimony', points: 15, earned: chat ? 15 : 0, detail: chat ? `Block #${chat.blockNumber}` : 'ChatEVM unavailable.' }
+    ]
+  }
   const score = checks.reduce((s, x) => s + x.earned, 0)
-  audit = { ...audit, loading: false, webRes, gitRes, imgRes, checks, score, chat, chatError }
+  audit = { ...audit, loading: false, image: resolvedImage, webRes, gitRes, imgRes, checks, score, chat, chatError }
   renderPage()
 }
 
