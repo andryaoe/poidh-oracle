@@ -114,11 +114,56 @@ async function resolveClaimImage(claim) {
   return raw
 }
 
+const profileCache = new Map()
+
 function claimAvatar(claim) {
+  const cached = claim?.issuer ? profileCache.get(claim.issuer.toLowerCase()) : null
+  if (cached?.avatar) return cached.avatar
   if (claim?.pfp) return claim.pfp
   if (claim?.avatar) return claim.avatar
   if (claim?.issuer) return `https://effigy.im/a/${claim.issuer}.svg`
   return './favicon.svg'
+}
+
+function claimHandle(claim) {
+  const cached = claim?.issuer ? profileCache.get(claim.issuer.toLowerCase()) : null
+  if (cached?.name) return cached.name
+  return shortAddr(claim?.issuer)
+}
+
+async function resolveIssuerProfiles(claims = []) {
+  const addrs = [...new Set(claims.map(c => c?.issuer).filter(Boolean))]
+  await Promise.all(addrs.map(async addr => {
+    const key = addr.toLowerCase()
+    if (profileCache.has(key)) return
+    try {
+      const res = await fetch(`https://api.web3.bio/profile/${addr}`, { signal: AbortSignal.timeout(5000) })
+      if (res.ok) {
+        const list = await res.json()
+        if (Array.isArray(list) && list.length) {
+          const fc = list.find(x => x.platform === 'farcaster') || list.find(x => x.avatar) || list[0]
+          if (fc?.avatar || fc?.displayName || fc?.identity) {
+            profileCache.set(key, {
+              avatar: fc.avatar ? normalizeMediaUrl(fc.avatar) : '',
+              name: fc.identity || fc.displayName || shortAddr(addr)
+            })
+            return
+          }
+        }
+      }
+    } catch {}
+    try {
+      const res2 = await fetch(`https://ensdata.net/${addr}?farcaster=true`, { signal: AbortSignal.timeout(5000) })
+      if (res2.ok) {
+        const d = await res2.json()
+        const fcAvatar = d?.farcaster?.pfp_url || d?.avatar_small || d?.avatar || ''
+        const name = d?.farcaster?.username ? `@${d.farcaster.username}` : (d?.ens || shortAddr(addr))
+        if (fcAvatar || name) profileCache.set(key, { avatar: normalizeMediaUrl(fcAvatar), name })
+      }
+    } catch {}
+  }))
+  if (comicPage === 0) showCover()
+  else if (comicPage === 1) renderPage()
 }
 
 function shortAddr(addr = '') {
@@ -222,6 +267,7 @@ function shell(content) {
 }
 
 function showCover() {
+  comicPage = 0
   const claims = bounty?.claims || []
   const title = bounty?.title || bounty?.name || `POIDH Bounty #${activeBountyId}`
 
@@ -284,7 +330,7 @@ function showCover() {
                   <img src="${esc(claimAvatar(claim))}" class="case-mini-pfp" alt="PFP" onerror="this.src='./favicon.svg'"/>
                   <div>
                     <b>CLAIM #${esc(claim.claimId)}</b><br>
-                    <small>${esc(shortAddr(claim.issuer))}</small>
+                    <small>${esc(claimHandle(claim))}</small>
                   </div>
                   <span class="case-status">${claim.isAccepted ? 'WINNER' : 'TRIAL'}</span>
                 </div>
@@ -763,7 +809,9 @@ async function loadBounty(chain = 'base', id = 1601) {
     if (!res.ok) throw new Error(`POIDH HTTP ${res.status}`)
     bounty = await res.json()
     createEvaluationPlan(parseBounty(bounty))
+    comicPage = 0
     showCover()
+    resolveIssuerProfiles(bounty?.claims || [])
   } catch (e) {
     shell(`<section class="manga-page"><h2>FAILED TO LOAD #${esc(id)}</h2><p>${esc(e.message)}</p><button class="manga-btn" id="retry">BACK TO #1601</button></section>`)
     $('#retry').addEventListener('click', () => loadBounty('base', 1601))
